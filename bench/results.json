@@ -1,0 +1,106 @@
+{
+  "schema_version": 1,
+  "generated_by": "python3 -m bench.benchmark",
+  "simulation": {
+    "kind": "deterministic in-process tick simulation",
+    "latency_unit": "simulated ticks (not wall-clock time)",
+    "payload_bytes_per_frame": 1024,
+    "header_bytes_per_frame": 21,
+    "credit_window_frames": 64,
+    "sampling_divisors": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "degrade_above_fraction": 0.75,
+    "recover_below_fraction": 0.25,
+    "note": "River primitives are re-implemented locally in bench/ mirroring CONTRACT.md; the river core package is not imported. No randomness: rates are functions of tick."
+  },
+  "workloads": {
+    "slow_consumer": {
+      "description": "Sustained overload: producer 4 frames/tick, consumer 1 frame/tick.",
+      "ticks": 2000,
+      "results": {
+        "naive": {
+          "strategy": "naive",
+          "ticks": 2000,
+          "produced": 8000,
+          "delivered": 2000,
+          "dropped_degraded": 0,
+          "dropped_credit_blocked": 0,
+          "dropped_total": 0,
+          "queued_at_end": 6000,
+          "peak_queue_frames": 6001,
+          "peak_queue_bytes": 6145024,
+          "peak_queue_wire_bytes": 6271045,
+          "latency_ticks": {
+            "p50": 750,
+            "p95": 1425,
+            "max": 1500
+          }
+        },
+        "river": {
+          "strategy": "river",
+          "ticks": 2000,
+          "produced": 8000,
+          "delivered": 2000,
+          "dropped_degraded": 5951,
+          "dropped_credit_blocked": 0,
+          "dropped_total": 5951,
+          "queued_at_end": 49,
+          "peak_queue_frames": 53,
+          "peak_queue_bytes": 54272,
+          "peak_queue_wire_bytes": 55385,
+          "latency_ticks": {
+            "p50": 32,
+            "p95": 48,
+            "max": 52
+          }
+        }
+      }
+    },
+    "burst": {
+      "description": "Baseline producer 1 frame/tick, consumer 2 frames/tick, plus a burst of 20 frames/tick for ticks 200..299.",
+      "ticks": 2000,
+      "results": {
+        "naive": {
+          "strategy": "naive",
+          "ticks": 2000,
+          "produced": 3900,
+          "delivered": 3800,
+          "dropped_degraded": 0,
+          "dropped_credit_blocked": 0,
+          "dropped_total": 0,
+          "queued_at_end": 100,
+          "peak_queue_frames": 1802,
+          "peak_queue_bytes": 1845248,
+          "peak_queue_wire_bytes": 1883090,
+          "latency_ticks": {
+            "p50": 450,
+            "p95": 855,
+            "max": 900
+          }
+        },
+        "river": {
+          "strategy": "river",
+          "ticks": 2000,
+          "produced": 3900,
+          "delivered": 2138,
+          "dropped_degraded": 1712,
+          "dropped_credit_blocked": 50,
+          "dropped_total": 1762,
+          "queued_at_end": 0,
+          "peak_queue_frames": 64,
+          "peak_queue_bytes": 65536,
+          "peak_queue_wire_bytes": 66880,
+          "latency_ticks": {
+            "p50": 0,
+            "p95": 31,
+            "max": 31
+          }
+        }
+      }
+    }
+  }
+}
