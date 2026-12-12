@@ -62,12 +62,12 @@ python3 -m bench.benchmark                 # writes bench/results.json
 
 ```python
 import asyncio
-from river import RiverServer, RiverClient
+from river import RiverServer, RiverClient, DATA
 
 async def main():
     received = []
     server = await RiverServer(
-        handler=lambda frame, conn: received.append(frame.payload),
+        handler=lambda frame, conn: frame.type == DATA and received.append(frame.payload),
         initial_credits=16).serve("127.0.0.1", 0)
     client = await RiverClient().connect("127.0.0.1", server.port)
     await client.send_data(1, b"hello river")
