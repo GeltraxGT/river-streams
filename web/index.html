@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>River Streams — backpressure demo (simulation)</title>
+<meta name="description" content="Interactive simulation of the River Streams backpressure protocol: credits, quality degradation, and tributary merging.">
+<link rel="stylesheet" href="river.css">
+</head>
+<body>
+<header class="site-header">
+  <h1>River Streams</h1>
+  <p class="tagline">Backpressure-native streaming: drop resolution, not the connection.</p>
+  <p class="simulation-label" id="simulation-label">
+    <strong>Simulation.</strong> This page runs a labelled, in-browser simulation
+    mirroring the protocol rules (credits, degradation sampling, tributary
+    merging). It is not a live network connection and sends no data anywhere.
+  </p>
+</header>
+
+<main>
+  <div id="loading" class="loading" role="status" aria-live="polite">
+    <span class="loading-spinner" aria-hidden="true"></span>
+    Loading simulation…
+  </div>
+
+  <section class="stage" aria-labelledby="stage-heading">
+    <h2 id="stage-heading" class="visually-hidden">River visualisation</h2>
+    <canvas id="river-canvas" width="960" height="360" tabindex="0" role="img"
+      aria-label="River visualisation: three tributaries merge into a reservoir behind a dam gate; particles flow through the gate to the consumer. Use the controls below to change consumer speed, send a burst, or toggle tributaries. Current numbers are in the status panel.">
+      Your browser does not support canvas. The numeric status panel below
+      still shows queue depth, quality level, and counters.
+    </canvas>
+    <p id="status-text" class="status-text" role="status" aria-live="polite">
+      Status: starting simulation.
+    </p>
+  </section>
+
+  <section class="panel controls" aria-labelledby="controls-heading">
+    <h2 id="controls-heading">Dam controls</h2>
+
+    <div class="control">
+      <label for="consumer-speed">Consumer speed
+        <span class="control-hint">(frames consumed per tick)</span>
+      </label>
+      <input type="range" id="consumer-speed" name="consumer-speed"
+             min="0" max="10" step="1" value="4"
+             aria-describedby="consumer-speed-value">
+      <output id="consumer-speed-value" for="consumer-speed">4 per tick</output>
+    </div>
+
+    <div class="control">
+      <button type="button" id="burst-btn">Send burst (+30 frames)</button>
+      <button type="button" id="pause-btn" aria-pressed="false">Pause</button>
+      <button type="button" id="reset-btn">Reset</button>
+      <p class="control-hint">Keyboard: Tab to any control; on the canvas,
+        Space pauses/resumes and B sends a burst.</p>
+    </div>
+
+    <fieldset class="control tributaries">
+      <legend>Tributaries (weighted merge 3 : 2 : 1)</legend>
+      <label for="trib-north">
+        <input type="checkbox" id="trib-north" name="trib-north" checked>
+        North tributary (weight 3)
+      </label>
+      <label for="trib-east">
+        <input type="checkbox" id="trib-east" name="trib-east" checked>
+        East tributary (weight 2)
+      </label>
+      <label for="trib-west">
+        <input type="checkbox" id="trib-west" name="trib-west" checked>
+        West tributary (weight 1)
+      </label>
+    </fieldset>
+  </section>
+
+  <section class="panel stats" aria-labelledby="stats-heading">
+    <h2 id="stats-heading">Protocol state</h2>
+    <dl class="stat-grid">
+      <div class="stat">
+        <dt>Quality</dt>
+        <dd id="quality-indicator">Level 0 — full resolution (sampling divisor ÷1)</dd>
+      </div>
+      <div class="stat">
+        <dt>Queue depth</dt>
+        <dd><span id="queue-depth">0</span> / <span id="queue-capacity">24</span> frames</dd>
+      </div>
+      <div class="stat">
+        <dt>Credits available</dt>
+        <dd id="credits-available">8</dd>
+      </div>
+      <div class="stat">
+        <dt>Delivered</dt>
+        <dd id="delivered-count">0</dd>
+      </div>
+      <div class="stat">
+        <dt>Dropped / degraded</dt>
+        <dd id="dropped-count">0</dd>
+      </div>
+      <div class="stat">
+        <dt>Blocked on credit</dt>
+        <dd id="blocked-count">0</dd>
+      </div>
+    </dl>
+    <p class="explainer">
+      How to read it: the producer may only send a DATA frame while it holds a
+      credit (1 credit = 1 frame); the consumer returns credits as it drains
+      the queue. When the queue passes 75% full, quality steps down one level
+      (sampling divisors 1, 2, 4, 8 — only every Nth frame is sent, the rest
+      count as dropped/degraded); below 25% full it steps back up. Slow the
+      consumer or send a burst and watch quality degrade instead of the queue
+      growing without bound. Status is always shown as text, never colour alone.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>River Streams is a research example: localhost only, toy codecs
+     (quality = sampling rate). See CONTRACT.md / SPEC.md in the repository.</p>
+</footer>
+
+<script src="river.js" defer></script>
+<noscript><p class="noscript">This simulation needs JavaScript; the protocol rules are described in the repository SPEC.</p></noscript>
+</body>
+</html>

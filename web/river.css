@@ -1,0 +1,82 @@
+/* River Streams demo — no external resources, system fonts only. */
+:root {
+  --bg: #f4f6f3;
+  --surface: #ffffff;
+  --ink: #16211c;
+  --muted: #4c5a52;
+  --river: #17617a;
+  --river-deep: #0d3d4f;
+  --accent: #b3541e;
+  --border: #c9d4cc;
+  --focus: #0b5fff;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 1020px; padding: 1.25rem 1rem 3rem;
+  background: var(--bg); color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+h1 { margin: 0 0 .25rem; font-size: 2rem; letter-spacing: -.01em; }
+h2 { margin: 0 0 .75rem; font-size: 1.1rem; }
+.tagline { margin: 0 0 .75rem; color: var(--muted); }
+.simulation-label {
+  border: 2px dashed var(--accent); border-radius: 6px;
+  padding: .6rem .8rem; background: var(--surface);
+}
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+.loading {
+  display: flex; align-items: center; gap: .6rem;
+  padding: .8rem; margin: 1rem 0; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 6px;
+}
+.loading[hidden] { display: none; }
+.loading-spinner {
+  width: 1rem; height: 1rem; border-radius: 50%; flex: none;
+  border: 3px solid var(--border); border-top-color: var(--river);
+  animation: spin .9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.stage { margin: 1rem 0; }
+#river-canvas {
+  display: block; width: 100%; height: auto;
+  background: linear-gradient(#e8f1ee, #d7e8e2);
+  border: 1px solid var(--border); border-radius: 8px;
+}
+.status-text { font-weight: 600; margin: .6rem 0 0; }
+.panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 1rem; margin: 1rem 0;
+}
+.control { margin: .9rem 0; }
+.control label { display: block; font-weight: 600; margin-bottom: .35rem; }
+.control-hint { font-weight: 400; color: var(--muted); }
+input[type="range"] { width: min(420px, 100%); vertical-align: middle; }
+output { font-variant-numeric: tabular-nums; margin-left: .5rem; }
+button {
+  font: inherit; padding: .5rem .9rem; margin-right: .5rem;
+  border: 2px solid var(--river-deep); border-radius: 6px;
+  background: var(--river); color: #fff; cursor: pointer;
+}
+button:hover { background: var(--river-deep); }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+fieldset.tributaries { border: 1px solid var(--border); border-radius: 6px; }
+fieldset.tributaries label { font-weight: 400; margin: .35rem 0; }
+legend { font-weight: 600; padding: 0 .35rem; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.stat-grid {
+  display: grid; gap: .75rem; margin: 0;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+.stat { border: 1px solid var(--border); border-radius: 6px; padding: .6rem .8rem; }
+.stat dt { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; }
+.stat dd { margin: .2rem 0 0; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.explainer, footer { color: var(--muted); }
+.noscript { border: 2px solid var(--accent); padding: .8rem; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-spinner { animation: none; }
+  * { transition: none !important; animation: none !important; }
+}
